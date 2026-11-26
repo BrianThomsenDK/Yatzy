@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yatzy">
+<title>Østrisk Yatzy</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1b;--muted:#6b6b66;--line:#1d1d1b;--fill:#1d1d1b;--filltxt:#f6f4ef;--accent:#b3261e;--win:#2e7d32;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1f1f1d;--ink:#f1efe8;--muted:#9a9a93;--line:#f1efe8;--fill:#f1efe8;--filltxt:#141413;--accent:#ff8a80;--win:#81c784;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1f1f1d;--ink:#f1efe8;--muted:#9a9a93;--line:#f1efe8;--fill:#f1efe8;--filltxt:#141413;--accent:#ff8a80;--win:#81c784;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 16px;display:flex;align-items:center}
+.ico{width:44px;height:44px;border-radius:10px;margin-right:12px;flex:none}
+.foot{text-align:center;color:var(--muted);font-size:.85rem;padding:8px 16px 24px}
+.card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+label{display:block;color:var(--muted);font-size:.9rem;margin-bottom:8px}
+.count{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.count button{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:1.1rem;font-weight:600}
+.count button.on{background:var(--fill);color:var(--filltxt)}
+input.name{width:100%;font-size:1rem;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+.primary{width:100%;padding:14px;font-size:1.05rem;font-weight:600;border:0;border-radius:12px;background:var(--fill);color:var(--filltxt)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.bar h1{margin:0}
+.ghost{padding:9px 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:.9rem;font-weight:600}
+.banner{background:var(--win);color:#fff;padding:14px 16px;border-radius:12px;font-weight:700;font-size:1.1rem;margin-bottom:14px;text-align:center}
+.plates{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.plate.won .name{border-color:var(--win)}
+.plate .meta{color:var(--muted);font-size:.85rem;margin:-4px 0 8px}
+.grid{touch-action:pan-y;user-select:none;-webkit-user-select:none;display:grid;grid-template-columns:repeat(6,1fr);border:2px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.cell{height:36px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font-size:1rem;padding:0;touch-action:manipulation}
+.cell:nth-child(6n){border-right:0}
+.cell:nth-last-child(-n+6){border-bottom:0}
+.cell.on{background:var(--fill);color:var(--filltxt)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<footer class="foot">Designet af Brian Thomsen 2026</footer>
+<script>
+var KEY="ostrisk-yatzy-v1";
+var S=load()||{screen:"setup",n:2,players:[],winner:null};
+function load(){try{var v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var app=document.getElementById("app");
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var PIPS={1:[[.5,.5]],2:[[.28,.28],[.72,.72]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],5:[[.26,.26],[.74,.26],[.5,.5],[.26,.74],[.74,.74]],6:[[.28,.22],[.28,.5],[.28,.78],[.72,.22],[.72,.5],[.72,.78]]};
+function rr(x,c,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function iconURL(s){
+  var c=document.createElement("canvas");c.width=c.height=s;var x=c.getContext("2d");
+  x.fillStyle="#b3261e";x.fillRect(0,0,s,s);
+  var d=s*.26,g=s*.05,ox=(s-(3*d+2*g))/2,oy=(s-(2*d+g))/2;
+  for(var i=0;i<6;i++){
+    var px=ox+(i%3)*(d+g),py=oy+Math.floor(i/3)*(d+g);
+    x.fillStyle="#fff";rr(x,c,px,py,d,d,d*.2);x.fill();
+    x.fillStyle="#1d1d1b";
+    PIPS[i+1].forEach(function(p){x.beginPath();x.arc(px+p[0]*d,py+p[1]*d,d*.085,0,Math.PI*2);x.fill()});
+  }
+  return c.toDataURL("image/png");
+}
+var ICON="";try{ICON=iconURL(180);
+  ["icon","apple-touch-icon"].forEach(function(r){var l=document.createElement("link");l.rel=r;l.href=ICON;document.head.appendChild(l)})}catch(e){}
+function titleEl(){var h=el("h1");if(ICON){var im=document.createElement("img");im.src=ICON;im.className="ico";im.alt="";h.appendChild(im)}h.appendChild(document.createTextNode("Østrisk Yatzy"));return h}
+
+function setup(){
+  app.innerHTML="";
+  app.appendChild(titleEl());
+  var c=el("div","card");
+  c.appendChild(el("label",null,"Antal spillere"));
+  var row=el("div","count");
+  var names=el("div");
+  function drawNames(){
+    names.innerHTML="";
+    for(var i=0;i<S.n;i++){
+      var inp=el("input","name");inp.placeholder="Spiller "+(i+1)+" (valgfrit navn)";
+      inp.value=(S.players[i]&&S.players[i].name)||"";
+      (function(i,inp){inp.oninput=function(){S.players[i]=S.players[i]||{};S.players[i].name=inp.value;save()}})(i,inp);
+      names.appendChild(inp);
+    }
+  }
+  for(var k=1;k<=6;k++){(function(k){
+    var b=el("button",k===S.n?"on":"",String(k));
+    b.onclick=function(){S.n=k;[].forEach.call(row.children,function(x,i){x.className=(i+1===k)?"on":""});drawNames();save()};
+    row.appendChild(b)})(k)}
+  c.appendChild(row);
+  c.appendChild(names);
+  drawNames();
+  var go=el("button","primary","Start spil");
+  go.onclick=function(){
+    var p=[];
+    for(var i=0;i<S.n;i++){p.push({name:(S.players[i]&&S.players[i].name)||"",cells:new Array(72).fill(false)})}
+    S.players=p;S.winner=null;S.screen="game";save();game();
+  };
+  c.appendChild(go);
+  app.appendChild(c);
+}
+
+function count(p){return p.cells.filter(Boolean).length}
+
+function game(){
+  app.innerHTML="";
+  var bar=el("div","bar");
+  bar.appendChild(titleEl());
+  var nb=el("button","ghost","Nyt spil");
+  var panel=el("div","card");panel.style.display="none";panel.style.marginBottom="14px";
+  panel.appendChild(el("label",null,"Hvad vil du gøre?"));
+  function pb(t,cls,fn){var b=el("button",cls,t);b.style.width="100%";b.style.marginBottom="8px";b.onclick=fn;panel.appendChild(b)}
+  pb("Start forfra med samme spillere","primary",function(){S.players.forEach(function(p){p.cells=new Array(72).fill(false)});S.winner=null;save();game()});
+  pb("Afslut og slet spillet","ghost",function(){try{localStorage.removeItem(KEY)}catch(e){}S={screen:"setup",n:2,players:[],winner:null};setup()});
+  pb("Annuller","ghost",function(){panel.style.display="none"});
+  nb.onclick=function(){panel.style.display=panel.style.display==="none"?"block":"none"};
+  bar.appendChild(nb);
+  app.appendChild(bar);
+  app.appendChild(panel);
+  var banner=el("div","banner");banner.style.display="none";
+  app.appendChild(banner);
+  var wrap=el("div","plates");
+  var plates=[],metas=[];
+  S.players.forEach(function(p,pi){
+    var pl=el("div","plate");
+    var inp=el("input","name");inp.placeholder="Spiller "+(pi+1);inp.value=p.name;
+    inp.oninput=function(){p.name=inp.value;save();refresh()};
+    pl.appendChild(inp);
+    var meta=el("div","meta");pl.appendChild(meta);
+    var g=el("div","grid");
+    for(var r=1;r<=12;r++){for(var c=0;c<6;c++){(function(idx,r){
+      var b=el("button","cell"+(p.cells[idx]?" on":""),String(r));
+      b.dataset.i=idx;
+      g.appendChild(b)})(( r-1)*6+c,r)}}
+    (function(p,pi,g){
+      var mode=null,touched=[];
+      function setCell(b,v,rec){var i=+b.dataset.i;if(p.cells[i]===v)return;if(rec)touched.push([b,p.cells[i]]);p.cells[i]=v;b.className="cell"+(v?" on":"");
+        if(v&&count(p)===72&&S.winner==null)S.winner=pi;
+        if(!v&&S.winner===pi)S.winner=null}
+      function cellAt(e){var t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.classList&&t.classList.contains("cell")&&g.contains(t)?t:null}
+      g.addEventListener("pointerdown",function(e){var b=cellAt(e);if(!b)return;touched=[];mode=!p.cells[+b.dataset.i];setCell(b,mode,true)});
+      g.addEventListener("pointermove",function(e){if(mode===null)return;var b=cellAt(e);if(b)setCell(b,mode,true)});
+      g.addEventListener("pointerup",function(){if(mode===null)return;mode=null;touched=[];save();refresh()});
+      g.addEventListener("pointercancel",function(){if(mode===null)return;mode=null;touched.slice().reverse().forEach(function(t){setCell(t[0],t[1],false)});touched=[];save();refresh()});
+    })(p,pi,g);
+    pl.appendChild(g);wrap.appendChild(pl);plates.push(pl);metas.push(meta);
+  });
+  app.appendChild(wrap);
+  function refresh(){
+    S.players.forEach(function(p,i){metas[i].textContent=count(p)+" af 72 felter";plates[i].className="plate"+(S.winner===i?" won":"")});
+    if(S.winner!=null){var w=S.players[S.winner];banner.style.display="block";banner.textContent="🎉 "+(w.name||("Spiller "+(S.winner+1)))+" har vundet!"}
+    else banner.style.display="none";
+  }
+  refresh();
+}
+if(S.screen==="game"&&S.players.length){game()}else{S.screen="setup";setup()}
+</script>
+</body>
+</html>
