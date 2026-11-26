@@ -146,7 +146,7 @@ function game(){
   });
   app.appendChild(wrap);
   function refresh(){
-    S.players.forEach(function(p,i){metas[i].textContent=count(p)+" af 72 felter";plates[i].className="plate"+(S.winner===i?" won":"")});
+    S.players.forEach(function(p,i){metas[i].textContent=(72-count(p))+" felter tilbage";plates[i].className="plate"+(S.winner===i?" won":"")});
     if(S.winner!=null){var w=S.players[S.winner];banner.style.display="block";banner.textContent="🎉 "+(w.name||("Spiller "+(S.winner+1)))+" har vundet!"}
     else banner.style.display="none";
   }
