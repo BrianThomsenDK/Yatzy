@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yatzy">
-<title>Østrisk Yatzy</title>
+<title>Østrigsk Yatzy</title>
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1b;--muted:#6b6b66;--line:#1d1d1b;--fill:#1d1d1b;--filltxt:#f6f4ef;--accent:#b3261e;--win:#2e7d32;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1f1f1d;--ink:#f1efe8;--muted:#9a9a93;--line:#f1efe8;--fill:#f1efe8;--filltxt:#141413;--accent:#ff8a80;--win:#81c784;color-scheme:dark}}
@@ -64,7 +64,7 @@ function iconURL(s){
 }
 var ICON="";try{ICON=iconURL(180);
   ["icon","apple-touch-icon"].forEach(function(r){var l=document.createElement("link");l.rel=r;l.href=ICON;document.head.appendChild(l)})}catch(e){}
-function titleEl(){var h=el("h1");if(ICON){var im=document.createElement("img");im.src=ICON;im.className="ico";im.alt="";h.appendChild(im)}h.appendChild(document.createTextNode("Østrisk Yatzy"));return h}
+function titleEl(){var h=el("h1");if(ICON){var im=document.createElement("img");im.src=ICON;im.className="ico";im.alt="";h.appendChild(im)}h.appendChild(document.createTextNode("Østrigsk Yatzy"));return h}
 
 function setup(){
   app.innerHTML="";
