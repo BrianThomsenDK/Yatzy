@@ -132,13 +132,13 @@ function game(){
       b.dataset.i=idx;
       g.appendChild(b)})(( r-1)*6+c,r)}}
     (function(p,pi,g){
-      var mode=null,touched=[];
+      var mode=null,touched=[],rowY=0;
       function setCell(b,v,rec){var i=+b.dataset.i;if(p.cells[i]===v)return;if(rec)touched.push([b,p.cells[i]]);p.cells[i]=v;b.className="cell"+(v?" on":"");
         if(v&&count(p)===72&&S.winner==null)S.winner=pi;
         if(!v&&S.winner===pi)S.winner=null}
-      function cellAt(e){var t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.classList&&t.classList.contains("cell")&&g.contains(t)?t:null}
-      g.addEventListener("pointerdown",function(e){var b=cellAt(e);if(!b)return;touched=[];mode=!p.cells[+b.dataset.i];setCell(b,mode,true)});
-      g.addEventListener("pointermove",function(e){if(mode===null)return;var b=cellAt(e);if(b)setCell(b,mode,true)});
+      function cellAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.classList&&t.classList.contains("cell")&&g.contains(t)?t:null}
+      g.addEventListener("pointerdown",function(e){var b=cellAt(e.clientX,e.clientY);if(!b)return;var rc=b.getBoundingClientRect();rowY=rc.top+rc.height/2;touched=[];mode=!p.cells[+b.dataset.i];setCell(b,mode,true)});
+      g.addEventListener("pointermove",function(e){if(mode===null)return;var b=cellAt(e.clientX,rowY);if(b)setCell(b,mode,true)});
       g.addEventListener("pointerup",function(){if(mode===null)return;mode=null;touched=[];save();refresh()});
       g.addEventListener("pointercancel",function(){if(mode===null)return;mode=null;touched.slice().reverse().forEach(function(t){setCell(t[0],t[1],false)});touched=[];save();refresh()});
     })(p,pi,g);
